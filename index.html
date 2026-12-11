@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sky Hopper — HTML5 Canvas Climbing Game</title>
+    <meta
+      name="description"
+      content="Sky Hopper: an HTML5 Canvas vertical climber with four hoppers, trampolines, rocket speed boosts, Endless, Challenge Levels (1–10 with a target roulette) and local Turn & Over multiplayer. Vanilla HTML, CSS and JavaScript with procedural graphics and Web Audio sound."
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="dj-root">
+      <div class="dj-stage">
+        <canvas class="dj-canvas" aria-label="Sky Hopper game canvas"></canvas>
+
+        <div class="dj-hud hidden">
+          <div class="dj-hud-left">
+            <div class="dj-hud-player"><span class="dj-dot"></span><span class="dj-hud-name">Player</span><span class="dj-hud-mode"></span><span class="dj-hud-mult hidden">×1</span></div>
+            <div class="dj-hud-score">0</div>
+            <div class="dj-hud-sub">BEST 0</div>
+            <div class="dj-hud-badges">
+              <span class="dj-badge-shield">🛡 SHIELD</span>
+              <span class="dj-badge-rocket">⚡ BOOST ×2</span>
+              <span class="dj-badge-tier">LV 1</span>
+            </div>
+            <div class="dj-hud-bar hidden"><i></i></div>
+          </div>
+          <div class="dj-hud-right">
+            <button class="dj-iconbtn dj-hud-sound" type="button" title="Sound (M)">🔊</button>
+            <button class="dj-iconbtn dj-hud-pause" type="button" title="Pause (Esc)">⏸</button>
+            <button class="dj-iconbtn dj-hud-restart" type="button" title="Restart run">↻</button>
+            <button class="dj-iconbtn dj-hud-exit hidden" type="button" title="Exit match">✕</button>
+          </div>
+        </div>
+
+        <div class="dj-touch hidden">
+          <button class="dj-touch-btn dj-touch-left" type="button" aria-label="Move left">◀</button>
+          <button class="dj-touch-btn dj-touch-right" type="button" aria-label="Move right">▶</button>
+        </div>
+
+        <section class="dj-screen dj-light" data-screen="MENU">
+          <div class="dj-logo"><h1>SKY<br />HOPPER</h1><p>How high can you climb?</p></div>
+          <div class="dj-card">
+            <div class="dj-row">
+              <span class="dj-dot dj-menu-dot"></span>
+              <b class="dj-grow dj-menu-name" style="font-size: 14px">Player 1</b>
+              <button class="dj-btn small" data-act="goto-customize" type="button">✏️ Edit</button>
+            </div>
+          </div>
+          <div class="dj-card">
+            <h3>1 · Pick your hopper</h3>
+            <div class="dj-avgrid dj-avatar-grid"></div>
+          </div>
+          <div class="dj-card">
+            <h3>2 · Game speed</h3>
+            <div class="dj-modes dj-mode-list"></div>
+            <div class="dj-modedesc dj-mode-desc"></div>
+          </div>
+          <div class="dj-statgrid">
+            <div class="dj-stat"><div class="k">🏆 Endless Best</div><div class="v dj-menu-best">0</div></div>
+            <div class="dj-stat"><div class="k">🎯 Challenge Best</div><div class="v dj-menu-chal">—</div></div>
+          </div>
+          <button class="dj-btn primary big" data-act="play-endless" type="button">▶ ENDLESS CLIMB</button>
+          <button class="dj-btn big" data-act="goto-challenge" type="button">🏆 CHALLENGE LEVELS</button>
+          <button class="dj-btn big" data-act="goto-mp" type="button">👥 TURN &amp; OVER MULTIPLAYER</button>
+          <button class="dj-btn" data-act="goto-customize" type="button">🎨 THEMES · COLOR · SETTINGS</button>
+          <p class="dj-muted" style="text-align: center">
+            Bounce up, hit a <b>trampoline</b> for a 2.5× launch, grab a <b>🚀 rocket</b> to fly.<br />
+            <span class="dj-kbd">←</span><span class="dj-kbd">→</span>/<span class="dj-kbd">A</span><span class="dj-kbd">D</span> steer · wrap around edges · <span class="dj-kbd">M</span> mute
+          </p>
+        </section>
+
+        <section class="dj-screen dj-light" data-screen="CUSTOMIZE">
+          <button class="dj-btn small dj-back" data-act="back-menu" type="button">← Back</button>
+          <h2 class="dj-title" style="font-size: 22px; text-align: left">Customize &amp; Settings</h2>
+          <div class="dj-card">
+            <span class="dj-label">Player username</span>
+            <input class="dj-input dj-set-name" type="text" maxlength="18" placeholder="Your name" />
+            <p class="dj-muted" style="margin: 7px 0 0">Shown on the HUD and leaderboard.</p>
+          </div>
+          <div class="dj-card">
+            <span class="dj-label">Theme — live preview</span>
+            <div class="dj-themes dj-theme-list"></div>
+          </div>
+          <div class="dj-card">
+            <span class="dj-label">Hopper color</span>
+            <div class="dj-swatches dj-color-list"></div>
+          </div>
+          <div class="dj-card">
+            <div class="dj-toggle">
+              <div>
+                <div class="t">🔊 Sound Effects</div>
+                <div class="d">Synth jumps, springs, rockets &amp; fanfares</div>
+              </div>
+              <label class="dj-switch"><input type="checkbox" class="dj-set-sfx" /><i></i></label>
+            </div>
+            <div class="dj-toggle">
+              <div>
+                <div class="t">✨ Screen Shake &amp; Particles</div>
+                <div class="d">Dust, debris, flames &amp; impact shake</div>
+              </div>
+              <label class="dj-switch"><input type="checkbox" class="dj-set-fx" /><i></i></label>
+            </div>
+            <div class="dj-toggle">
+              <div>
+                <div class="t">🕹️ Control Mode</div>
+                <div class="d">Steering input during play</div>
+              </div>
+            </div>
+            <div class="dj-seg dj-set-control">
+              <button type="button" data-control="keys">⌨️ Keys + Touch</button>
+              <button type="button" data-control="pointer">🖱️ Pointer Follow</button>
+            </div>
+            <div class="dj-toggle">
+              <div>
+                <div class="t">📱 Motion Tilt</div>
+                <div class="d" data-tilt-status>Steer by tilting your device</div>
+              </div>
+              <button class="dj-btn small" data-act="toggle-tilt" type="button">Enable</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="dj-screen dj-light" data-screen="CHALLENGE_SETUP">
+          <button class="dj-btn small dj-back" data-act="back-menu" type="button">← Back</button>
+          <h2 class="dj-title" style="font-size: 22px; text-align: left">Challenge Levels</h2>
+          <div class="dj-card">
+            <span class="dj-label">1 · How many levels?</span>
+            <div class="dj-stepper">
+              <button class="dj-btn" data-act="lvl-minus" type="button">−</button>
+              <div class="val dj-lvl-count">5</div>
+              <button class="dj-btn" data-act="lvl-plus" type="button">+</button>
+            </div>
+            <p class="dj-muted" style="text-align: center; margin: 7px 0 0">Min 1 · Max 10 levels · speed rises each level</p>
+          </div>
+          <div class="dj-card">
+            <span class="dj-label">2 · Final level target score</span>
+            <div class="dj-seg dj-target-mode">
+              <button type="button" data-tmode="manual">✍️ Manual Input</button>
+              <button type="button" data-tmode="roulette">🎰 Random Roulette</button>
+            </div>
+            <div class="dj-manual-pane" style="margin-top: 10px">
+              <input class="dj-input dj-manual-input" type="number" min="100" step="50" inputmode="numeric" placeholder="e.g. 10000" />
+              <p class="dj-muted dj-manual-hint" style="margin: 7px 0 0"></p>
+            </div>
+            <div class="dj-roulette-pane hidden" style="margin-top: 10px">
+              <div class="dj-row">
+                <div class="dj-grow">
+                  <div class="dj-muted">Roulette target</div>
+                  <div class="dj-big dj-roulette-val">—</div>
+                </div>
+                <button class="dj-btn primary" data-act="open-roulette" type="button">🎰 Spin Roulette</button>
+              </div>
+            </div>
+          </div>
+          <div class="dj-card">
+            <span class="dj-label">3 · Level target roadmap</span>
+            <div class="dj-note dj-road-note hidden"></div>
+            <ol class="dj-road dj-road-list" style="margin-top: 7px"></ol>
+          </div>
+          <div class="dj-card">
+            <div class="dj-row">
+              <span class="dj-dot dj-chal-dot"></span>
+              <b class="dj-grow dj-chal-avatar" style="font-size: 13px"></b>
+            </div>
+            <p class="dj-muted" style="margin: 5px 0 0" id="dj-chal-perk"></p>
+          </div>
+          <button class="dj-btn primary big" data-act="start-challenge" type="button">START CHALLENGE ▶</button>
+        </section>
+
+        <section class="dj-screen dj-light" data-screen="MP_SETUP">
+          <button class="dj-btn small dj-back" data-act="back-menu" type="button">← Back</button>
+          <h2 class="dj-title" style="font-size: 22px; text-align: left">Turn &amp; Over</h2>
+          <p class="dj-muted" style="margin: 0">
+            Local pass-and-play · <b>3 rounds</b> · one climb each per round.<br />
+            Most round wins takes the trophy — total points break ties.
+          </p>
+          <div class="dj-card">
+            <span class="dj-label">Players</span>
+            <div class="dj-seg dj-mp-count">
+              <button type="button" data-count="2">2 Players</button>
+              <button type="button" data-count="3">3 Players</button>
+              <button type="button" data-count="4">4 Players</button>
+            </div>
+            <p class="dj-muted" style="margin: 8px 0 0">
+              Match speed: <b class="dj-mp-mode">Normal</b> — change it on the main menu.
+            </p>
+          </div>
+          <div class="dj-mp-rows" style="display: flex; flex-direction: column; gap: 8px"></div>
+          <button class="dj-btn primary big" data-act="start-match" type="button">START MATCH ▶</button>
+          <p class="dj-muted" style="text-align: center">
+            ⚠️ No restarts mid-match — turns only move forward.<br />
+            You can exit the match at any time (with confirmation).
+          </p>
+        </section>
+
+        <section class="dj-screen dj-scrim dj-center" data-screen="TURN_TRANSITION">
+          <div class="dj-center-col">
+            <p class="dj-subtitle dj-tt-round" style="color: #fff; margin: 0; text-align: center; font-size: 12px; font-weight: 800; letter-spacing: 0.14em">ROUND 1 OF 3</p>
+            <div class="dj-banner dj-tt-banner">
+              <div class="what">📱 Pass the device to</div>
+              <div class="who dj-tt-name">Player</div>
+            </div>
+            <div class="dj-card dj-tt-standings"></div>
+            <button class="dj-btn primary big dj-tt-btn" data-act="begin-turn" type="button">I'M READY ▶</button>
+            <button class="dj-btn" data-act="exit-match" type="button">Exit Match</button>
+          </div>
+        </section>
+
+        <section class="dj-screen dj-scrim dj-center" data-screen="ROUND_SUMMARY">
+          <div class="dj-center-col">
+            <h2 class="dj-title dj-rs-title" style="color: #fff">ROUND 1 COMPLETE</h2>
+            <div class="dj-banner dj-rs-banner">
+              <div class="what">🏆 Round Winner</div>
+              <div class="who dj-rs-winner">—</div>
+            </div>
+            <div class="dj-card dj-rs-table"></div>
+            <button class="dj-btn primary big dj-rs-btn" data-act="summary-next" type="button">START NEXT ROUND ▶</button>
+            <button class="dj-btn" data-act="exit-match" type="button">Exit Match</button>
+          </div>
+        </section>
+
+        <section class="dj-screen dj-scrim dj-center" data-screen="PODIUM">
+          <div class="dj-center-col">
+            <h2 class="dj-title" style="color: #fff">🏆 GRAND FINALE</h2>
+            <div class="dj-banner dj-pd-banner">
+              <div class="what">👑 Overall Champion</div>
+              <div class="who dj-pd-name">—</div>
+              <div class="dj-pd-why" style="font-size: 11.5px; font-weight: 700"></div>
+            </div>
+            <div class="dj-podium dj-pd-list"></div>
+            <button class="dj-btn primary big" data-act="goto-mp" type="button">NEW MATCH</button>
+            <button class="dj-btn" data-act="back-menu" type="button">Main Menu</button>
+          </div>
+        </section>
+
+        <section class="dj-screen dj-scrim dj-center" data-screen="LEVEL_CLEAR">
+          <div class="dj-center-col">
+            <h2 class="dj-title dj-lc-title" style="color: #fff">🎉 LEVEL 1 COMPLETE!</h2>
+            <div class="dj-card">
+              <div class="dj-statgrid">
+                <div class="dj-stat"><div class="k">Score</div><div class="v dj-lc-score">0</div></div>
+                <div class="dj-stat"><div class="k">Target</div><div class="v dj-lc-target">0</div></div>
+              </div>
+              <p class="dj-muted dj-lc-next" style="margin: 8px 0 0"></p>
+            </div>
+            <button class="dj-btn primary big" data-act="next-level" type="button">NEXT LEVEL ▶</button>
+            <button class="dj-btn" data-act="quit-challenge" type="button">Save &amp; Exit Challenge</button>
+          </div>
+        </section>
+
+        <section class="dj-screen dj-scrim dj-center" data-screen="GAME_OVER">
+          <div class="dj-center-col">
+            <h2 class="dj-title dj-go-title" style="color: #fff">GAME OVER</h2>
+            <div style="text-align: center"><span class="dj-badge dj-go-newbest hidden">★ NEW BEST! ★</span></div>
+            <div class="dj-card">
+              <div style="text-align: center">
+                <div class="dj-muted dj-go-label">FINAL SCORE</div>
+                <div class="dj-hud-score dj-go-score" style="font-size: 40px">0</div>
+              </div>
+              <div class="dj-row" style="margin-top: 8px">
+                <span class="dj-dot dj-go-dot"></span>
+                <b class="dj-grow dj-go-avatar" style="font-size: 12.5px"></b>
+              </div>
+              <div class="dj-statgrid" style="margin-top: 8px">
+                <div class="dj-stat"><div class="k dj-go-k1">Best</div><div class="v dj-go-v1">0</div></div>
+                <div class="dj-stat"><div class="k dj-go-k2">Height</div><div class="v dj-go-v2">0</div></div>
+              </div>
+            </div>
+            <button class="dj-btn primary big dj-go-retry" data-act="retry" type="button">↻ PLAY AGAIN</button>
+            <button class="dj-btn dj-go-secondary" data-act="gameover-menu" type="button">Main Menu</button>
+          </div>
+        </section>
+
+        <section class="dj-screen dj-scrim dj-center" data-screen="CHALLENGE_COMPLETE">
+          <div class="dj-center-col">
+            <h2 class="dj-title" style="color: #fff">🏆 CHALLENGE<br />COMPLETE!</h2>
+            <div class="dj-card">
+              <p class="dj-muted dj-cc-summary" style="margin: 0"></p>
+              <ol class="dj-road dj-cc-list" style="margin-top: 8px"></ol>
+            </div>
+            <button class="dj-btn primary big" data-act="replay-challenge" type="button">↻ PLAY AGAIN</button>
+            <button class="dj-btn" data-act="back-menu" type="button">Main Menu</button>
+          </div>
+        </section>
+
+        <section class="dj-screen dj-scrim dj-center" data-screen="PAUSED">
+          <div class="dj-center-col">
+            <h2 class="dj-title" style="color: #fff">⏸ PAUSED</h2>
+            <button class="dj-btn primary big" data-act="resume" type="button">▶ RESUME</button>
+            <button class="dj-btn dj-pause-restart" data-act="pause-restart" type="button">↻ Restart Run</button>
+            <button class="dj-btn dj-pause-quit" data-act="pause-quit" type="button">Quit to Menu</button>
+            <button class="dj-btn dj-pause-exitmp hidden" data-act="exit-match" type="button">Exit Match</button>
+          </div>
+        </section>
+
+        <div class="dj-overlay hidden" data-overlay="roulette">
+          <div class="dj-modal">
+            <h3>🎰 Target Roulette</h3>
+            <p class="dj-muted" style="text-align: center; margin: 0">Spin to draw your final-level target score.</p>
+            <div class="dj-wheel-wrap">
+              <div class="dj-wheel"><div class="dj-wheel-col"></div></div>
+              <div class="dj-wheel-band"></div>
+            </div>
+            <div class="dj-roulette-result" style="text-align: center; font-weight: 900; font-size: 16px; min-height: 22px"></div>
+            <button class="dj-btn primary big dj-spin-btn" data-act="spin" type="button">SPIN</button>
+            <button class="dj-btn dj-use-roulette hidden" data-act="use-roulette" type="button">Use this target ✓</button>
+            <button class="dj-btn" data-act="close-roulette" type="button">Cancel</button>
+          </div>
+        </div>
+
+        <div class="dj-overlay hidden" data-overlay="confirm">
+          <div class="dj-modal">
+            <h3 class="dj-confirm-title">Are you sure?</h3>
+            <p class="dj-muted dj-confirm-msg" style="text-align: center; margin: 0"></p>
+            <button class="dj-btn primary dj-confirm-yes" type="button">Yes</button>
+            <button class="dj-btn dj-confirm-no" type="button">Cancel</button>
+          </div>
+        </div>
+
+        <div class="dj-toast hidden"></div>
+      </div>
+
+      <div class="dj-footer">
+        <b>Sky Hopper</b> · ←/→ or A/D to steer · trampolines launch 2.5× · 🚀 rockets double your points · progress is integrity-sealed in your browser
+      </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
